@@ -1,0 +1,16 @@
+design-system-rules:
+  DesignSystemColorRule:
+    active: true
+
+  DesignSystemTypographyRule:
+    active: true
+
+  DesignSystemSpacingRule:
+    active: true
+    allowedValues:
+      - '0'
+      - '0.0'
+      - '0f'
+      - '1'
+      - '1f'
+      - '2'   # dividers
