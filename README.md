@@ -34,7 +34,7 @@ val customPadding = 13.dp // design-ignore
 To run detekt and check for design system violations:
 
 ```bash
-./gradlew detekt
+./gradlew :composeApp:detekt
 ```
 
 ## 🛠 Setup & Configuration
