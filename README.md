@@ -1,35 +1,78 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Detekt Custom Rules Demo (KMP)
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+This project demonstrates how to implement and integrate **custom Detekt rules** into a Kotlin Multiplatform (KMP) project. It specifically focuses on enforcing **Design System** constraints to ensure consistency across the codebase.
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+## 🚀 Purpose
 
-### Build and Run Android Application
+The goal of this demo is to show how static analysis can prevent developers from bypassing the design system (e.g., using hardcoded colors, spacing, or typography) and guide them toward using the project's official tokens.
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
+## 🛠 Custom Rules
+
+The project includes a `:detekt-rules` module with the following custom rules under the `design-system-rules` ruleset:
+
+| Rule ID | Description | Recommended Alternative |
+|---------|-------------|-------------------------|
+| `DirectColorUsage` | Prohibits direct use of `Color` literals or constructors (e.g., `Color.Red`, `Color(0xFF...)`). | `MaterialTheme.colorScheme` |
+| `DirectSpacingUsage` | Prohibits hardcoded `.dp` values for layout spacing. | Project spacing tokens |
+| `DirectTextStyleUsage` | Prohibits hardcoded `.sp` values or `TextStyle` constructor calls. | `MaterialTheme.typography` |
+
+### Suppressing Rules
+If a specific line requires a deviation from the design system, you can use the `// design-ignore` comment:
+```kotlin
+val customPadding = 13.dp // design-ignore
+```
+
+## 📂 Project Structure
+
+- **`/composeApp`**: Shared Compose Multiplatform code for Android and iOS.
+- **`/detekt-rules`**: The Kotlin module containing the custom Detekt rule implementations and tests.
+- **`/iosApp`**: iOS-specific entry point and SwiftUI code.
+- **`detekt.yml`**: Configuration file where the custom rules are enabled and configured.
+
+## 🔍 Running Detekt
+
+To run detekt and check for design system violations:
+
+```bash
+./gradlew detekt
+```
+
+## 🛠 Setup & Configuration
+
+### Enabling the Ruleset
+The custom rules are registered in `DesignSystemRuleSetProvider.kt` and enabled in the root `detekt.yml`:
+
+```yaml
+design-system-rules:
+  active: true
+  DirectColorUsage:
+    active: true
+  DirectSpacingUsage:
+    active: true
+    allowedValues: ['0', '1', '2']
+  DirectTextStyleUsage:
+    active: true
+```
+
+### Adding to your project
+To use these rules in the `:composeApp` module (or any other module), they are added as a `detektPlugins` dependency in the `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    detektPlugins(project(":detekt-rules"))
+}
+```
+
+## 📱 Build and Run
+
+### Android
+- Use the Android Studio run configuration or run:
+  ```bash
   ./gradlew :composeApp:assembleDebug
   ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
 
-### Build and Run iOS Application
-
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+### iOS
+- Open the `iosApp` directory in Xcode or use the IDE's run configuration or change the configuration on Android Studio to `iosApp` and run.
 
 ---
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Built with [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html) and [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/).
